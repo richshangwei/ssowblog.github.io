@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const articles = (await getCollection('articles', (a) => !a.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const talks = await getCollection('talks');
+const slides = await getCollection('slides');
+const projects = await getCollection('projects');
+const allTags = [...new Set(articles.flatMap((a) => a.data.tags))];
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const covers = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+---
+<Base>
+  <main id="top">
+    <section class="hero">
+      <div>
+        <div class="hi">// {site.name}</div>
+        <h1>{site.tagline}</h1>
+        <p>{site.intro}</p>
+        <div class="cta"><a class="btn pri" href="#articles">看最新文章</a><a class="btn" href="#about">認識我</a></div>
+      </div>
+      <div class="term" aria-hidden="true">
+        <div class="d"><b></b><b></b><b></b></div>
+        <div><span class="p">$</span> whoami</div>
+        {site.terminal.map((l, i) => <div class={i === 0 ? 'g' : ''}>{l}</div>)}
+      </div>
+    </section>
+
+    <section class="sec" id="articles">
+      <h2>最新文章</h2>
+      <p class="lead">技術筆記與心得，點標籤可以篩選。</p>
+      <div class="filters" id="filters" role="group" aria-label="文章標籤篩選">
+        <button class="chip" type="button" data-t="all" aria-pressed="true">全部</button>
+        {allTags.map((t) => <button class="chip" type="button" data-t={t} aria-pressed="false">{t}</button>)}
+      </div>
+      <div class="cards" id="cards">
+        {articles.map((a, i) => (
+          <article class="card" data-tags={a.data.tags.join('|')}>
+            <div class={`cover ${covers[i % covers.length]}`}><span>{a.data.tags[0] ?? 'Note'}</span></div>
+            <div class="body">
+              <div class="tags">{a.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+              <h3><a href={`${home}articles/${a.id}/`}>{a.data.title}</a></h3>
+              <p>{a.data.summary}</p>
+              <div class="date">{fmt(a.data.date)}</div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="empty" id="empty">這個標籤目前沒有文章。</p>
+    </section>
+
+    <section class="sec" id="talks">
+      <h2>課程／演講／出版</h2>
+      <p class="lead">課程、演講與著作。</p>
+      <div class="list">
+        {talks.map((t) => (
+          <div class="row">
+            <span class="k">{t.data.kind}</span>
+            <div>
+              <h3>{t.data.url ? <a class="ext" href={t.data.url}>{t.data.title}</a> : t.data.title}</h3>
+              <p>{t.data.summary}</p>
+            </div>
+            <span class="when">{t.data.when}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="slides">
+      <h2>投影片</h2>
+      <p class="lead">分享過的簡報。</p>
+      <div class="slides">
+        {slides.map((s) => (
+          <a class="slide" href={s.data.url ?? '#slides'}>
+            <div class="thumb">16:9</div><b>{s.data.title}</b><small>{s.data.meta}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="projects">
+      <h2>專案</h2>
+      <p class="lead">個人作品與開源專案。</p>
+      <div class="proj">
+        {projects.map((p) => (
+          <div class="pj">
+            <h3>{p.data.title}</h3>
+            <p>{p.data.summary}</p>
+            <div class="st"><i class="dot"></i>{p.data.status}</div>
+            {p.data.url && <a href={p.data.url}>查看 →</a>}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="about">
+      <h2>關於</h2>
+      <div class="about" style="margin-top:20px">
+        <div class="avatar" aria-hidden="true">{site.fullName.slice(0, 1)}</div>
+        <div>
+          {site.about.map((p) => <p>{p}</p>)}
+          <div class="facts">{site.skills.map((s) => <span class="tag">{s}</span>)}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('#filters .chip');
+    const cards = document.querySelectorAll<HTMLElement>('#cards .card');
+    const empty = document.getElementById('empty')!;
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        const t = c.dataset.t!;
+        let n = 0;
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        cards.forEach((k) => {
+          const show = t === 'all' || (k.dataset.tags ?? '').split('|').includes(t);
+          k.style.display = show ? '' : 'none';
+          if (show) n++;
+        });
+        empty.style.display = n ? 'none' : 'block';
+      }),
+    );
+  </script>
+</Base>

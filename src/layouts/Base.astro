@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+interface Props { title?: string; description?: string }
+const { title, description = site.intro } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name} ${site.fullName}`;
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={`${home}rss.xml`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-in">
+        <a class="brand" href={home}><i></i>{site.name}</a>
+        <nav class="links" aria-label="主選單">
+          <a href={`${home}#articles`}>文章</a>
+          <a href={`${home}#talks`}>課程／演講／出版</a>
+          <a href={`${home}#slides`}>投影片</a>
+          <a href={`${home}#projects`}>專案</a>
+          <a href={`${home}#about`}>關於</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer id="contact">
+      <div class="ft">
+        <div>© {new Date().getFullYear()} {site.fullName} · 保留所有權利<br />以 Astro 打造，部署於 GitHub Pages</div>
+        <nav aria-label="聯絡方式">
+          {site.links.youtube && <a href={site.links.youtube}>YouTube</a>}
+          {site.links.github && <a href={site.links.github}>GitHub</a>}
+          {site.links.email && <a href={`mailto:${site.links.email}`}>Email：{site.links.email}</a>}
+          <a href={`${home}rss.xml`}>RSS</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

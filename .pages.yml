@@ -1,0 +1,77 @@
+# Pages CMS 設定：登入 https://app.pagescms.org 並選擇此 repo 即可使用後台
+media:
+  input: public/media
+  output: /media
+content:
+  - name: site
+    label: 網站設定
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - { name: name, label: 網站名稱, type: string }
+      - { name: fullName, label: 全名, type: string }
+      - { name: tagline, label: 首頁標題, type: string }
+      - { name: intro, label: 首頁簡介, type: text }
+      - { name: terminal, label: 終端機卡片文字（每行一項）, type: string, list: true }
+      - { name: about, label: 關於我（每段一項）, type: text, list: true }
+      - { name: skills, label: 技能標籤, type: string, list: true }
+      - name: links
+        label: 連結
+        type: object
+        fields:
+          - { name: github, label: GitHub, type: string }
+          - { name: youtube, label: YouTube, type: string }
+          - { name: email, label: Email, type: string }
+          - { name: rss, label: RSS, type: string }
+  - name: articles
+    label: 文章
+    type: collection
+    path: src/content/articles
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, tags]
+      primary: title
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: 標題, type: string, required: true }
+      - { name: date, label: 日期, type: date, required: true }
+      - { name: summary, label: 摘要, type: text, required: true }
+      - { name: tags, label: 標籤, type: string, list: true }
+      - { name: draft, label: 草稿（勾選則不顯示）, type: boolean }
+      - { name: body, label: 內容, type: rich-text }
+  - name: talks
+    label: 課程／演講／出版
+    type: collection
+    path: src/content/talks
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    fields:
+      - { name: title, label: 標題, type: string, required: true }
+      - { name: kind, label: 類型, type: select, options: { values: [COURSE, TALK, TRAINING, BOOK] } }
+      - { name: when, label: 時間, type: string }
+      - { name: summary, label: 說明, type: text }
+      - { name: url, label: 連結, type: string }
+  - name: slides
+    label: 投影片
+    type: collection
+    path: src/content/slides
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    fields:
+      - { name: title, label: 標題, type: string, required: true }
+      - { name: meta, label: 說明（日期、場合）, type: string }
+      - { name: url, label: 連結, type: string }
+  - name: projects
+    label: 專案
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    fields:
+      - { name: title, label: 名稱, type: string, required: true }
+      - { name: summary, label: 說明, type: text }
+      - { name: status, label: 狀態與技術, type: string }
+      - { name: url, label: 連結, type: string }
